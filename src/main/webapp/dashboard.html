@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — StockPulse</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">StockPulse</span>
+                <span class="brand-tagline">Inventory Control</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main Navigation">
+            <div class="nav-section-label">Menu</div>
+            <a href="dashboard.html" class="nav-link active">
+                <span class="nav-link-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    Dashboard
+                </span>
+            </a>
+            <a href="products.html" class="nav-link">
+                <span class="nav-link-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    Products
+                </span>
+            </a>
+            <a href="stock.html" class="nav-link">
+                <span class="nav-link-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    Stock Management
+                </span>
+            </a>
+            <a href="notifications.html" class="nav-link">
+                <span class="nav-link-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    Notifications
+                </span>
+                <span id="sidebarNotifBadge" class="nav-badge hidden">0</span>
+            </a>
+            <a href="history.html" class="nav-link">
+                <span class="nav-link-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Stock History
+                </span>
+            </a>
+            <a href="reports.html" class="nav-link">
+                <span class="nav-link-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Reports
+                </span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="sidebar-status-dot"></span>Live MySQL Monitoring
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="menuToggleBtn" class="menu-toggle" type="button" aria-label="Toggle Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="page-title-wrap">
+                    <h1>Dashboard</h1>
+                    <p>Real-time inventory health &amp; stock threshold alerts</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="topbar-search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input id="globalSearchInput" type="search" placeholder="Search products or SKU...">
+                </div>
+
+                <a href="notifications.html" class="notif-bell-btn" title="Notifications">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span id="topbarNotifBadge" class="bell-count hidden">0</span>
+                </a>
+
+                <div class="user-pill">
+                    <div class="user-avatar">SP</div>
+                    <div class="user-meta">
+                        <span class="user-name">Inventory Admin</span>
+                        <span class="user-role">Operations</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div class="toolbar">
+                <div>
+                    <h2 style="font-size:1.05rem;font-weight:700;">Inventory Overview</h2>
+                    <p style="font-size:0.82rem;color:#64748b;">Summary metrics computed live from MySQL</p>
+                </div>
+                <div class="filter-group">
+                    <button id="refreshDashboardBtn" class="btn btn-outline" type="button">Refresh Dashboard</button>
+                    <a href="products.html" class="btn btn-primary">Manage Products</a>
+                    <a href="stock.html" class="btn btn-success">Adjust Stock</a>
+                </div>
+            </div>
+
+            <section class="health-banner">
+                <div>
+                    <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;color:#93c5fd;font-weight:700;">Inventory Health Score</div>
+                    <div style="display:flex;align-items:baseline;gap:12px;margin-top:4px;flex-wrap:wrap;">
+                        <span id="healthPercentageText" style="font-size:1.55rem;font-weight:700;">100% Healthy</span>
+                        <span id="healthSummaryDetail" style="font-size:0.86rem;color:#cbd5e1;">Loading inventory status...</span>
+                    </div>
+                </div>
+                <div class="health-bar-track" aria-label="Inventory Health Progress">
+                    <div id="healthProgressFill" class="health-bar-fill"></div>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <a href="products.html" class="stat-card accent-blue clickable">
+                    <div class="stat-header">
+                        <span class="stat-label">Total Products</span>
+                        <div class="stat-icon blue">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        </div>
+                    </div>
+                    <div id="statTotalProducts" class="stat-value">0</div>
+                    <div class="stat-sub">Unique SKUs tracked</div>
+                </a>
+
+                <a href="stock.html" class="stat-card accent-green clickable">
+                    <div class="stat-header">
+                        <span class="stat-label">Total Stock Units</span>
+                        <div class="stat-icon green">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                    </div>
+                    <div id="statTotalUnits" class="stat-value">0</div>
+                    <div class="stat-sub">Units across all items</div>
+                </a>
+
+                <a href="products.html?status=LOW_STOCK" class="stat-card accent-amber clickable">
+                    <div class="stat-header">
+                        <span class="stat-label">Low Stock Products</span>
+                        <div class="stat-icon amber">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                    </div>
+                    <div id="statLowStock" class="stat-value">0</div>
+                    <div class="stat-sub">At or below threshold</div>
+                </a>
+
+                <a href="products.html?status=OUT_OF_STOCK" class="stat-card accent-red clickable">
+                    <div class="stat-header">
+                        <span class="stat-label">Out of Stock Products</span>
+                        <div class="stat-icon red">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        </div>
+                    </div>
+                    <div id="statOutStock" class="stat-value">0</div>
+                    <div class="stat-sub">Requires immediate restock</div>
+                </a>
+
+                <a href="reports.html" class="stat-card accent-navy clickable">
+                    <div class="stat-header">
+                        <span class="stat-label">Total Inventory Value</span>
+                        <div class="stat-icon navy">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                    </div>
+                    <div id="statInventoryValue" class="stat-value">$0.00</div>
+                    <div class="stat-sub">Total asset valuation</div>
+                </a>
+            </section>
+
+            <section class="grid-3-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Recent Products</div>
+                            <div class="card-subtitle">Latest items added to inventory</div>
+                        </div>
+                        <a href="products.html" class="btn btn-outline btn-sm">View All</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Qty / Min</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody id="recentProductsBody">
+                            <tr><td colspan="5" class="state-box">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Inventory Status Breakdown</div>
+                            <div class="card-subtitle">Distribution across stock thresholds</div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-box">
+                            <canvas id="inventoryStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Low-Stock Products</div>
+                            <div class="card-subtitle">Quantity &le; threshold and &gt; 0</div>
+                        </div>
+                        <span class="badge badge-low-stock">Attention</span>
+                    </div>
+                    <div id="lowStockContainer">
+                        <div class="state-box">Loading...</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Out-of-Stock Products</div>
+                            <div class="card-subtitle">Zero units remaining</div>
+                        </div>
+                        <span class="badge badge-out-stock">Critical</span>
+                    </div>
+                    <div id="outStockContainer">
+                        <div class="state-box">Loading...</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Recent Stock Movements</div>
+                        <div class="card-subtitle">Latest Stock IN and Stock OUT transactions</div>
+                    </div>
+                    <a href="history.html" class="btn btn-outline btn-sm">Full History</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Type</th>
+                            <th>Change</th>
+                            <th>Stock Transition</th>
+                            <th>Timestamp</th>
+                        </tr>
+                        </thead>
+                        <tbody id="recentMovementsBody">
+                        <tr><td colspan="5" class="state-box">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
